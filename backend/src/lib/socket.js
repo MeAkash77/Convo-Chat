@@ -4,7 +4,7 @@ import express from "express";
 
 const app = express();
 
-// ✅ Fix: allow bigger request bodies (messages, images, etc.)
+// ✅ Allow bigger request bodies (messages, images, etc.)
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ limit: "10mb", extended: true }));
 
@@ -12,7 +12,10 @@ const server = http.createServer(app);
 
 const io = new Server(server, {
   cors: {
-    origin: ["http://localhost:5173"],
+    origin: [
+      "http://localhost:5173",                 // local frontend
+      "https://convo-chat-vert.vercel.app",    // Vercel deployed frontend
+    ],
     methods: ["GET", "POST"],
     credentials: true,
   },
@@ -21,13 +24,13 @@ const io = new Server(server, {
 // Store mapping of userId -> socketId
 const userSocketMap = {};
 
-// Helper: get receiver's socketId
+// ✅ Helper: get receiver's socketId
 export function getReceiverSocketId(userId) {
   return userSocketMap[userId];
 }
 
 io.on("connection", (socket) => {
-  console.log("A user connected", socket.id);
+  console.log("✅ A user connected:", socket.id);
 
   // Save userId from handshake query
   const userId = socket.handshake.query.userId;
@@ -39,7 +42,7 @@ io.on("connection", (socket) => {
   io.emit("getOnlineUsers", Object.keys(userSocketMap));
 
   socket.on("disconnect", () => {
-    console.log("A user disconnected", socket.id);
+    console.log("❌ A user disconnected:", socket.id);
     if (userId) {
       delete userSocketMap[userId];
     }
@@ -48,3 +51,4 @@ io.on("connection", (socket) => {
 });
 
 export { io, app, server };
+
