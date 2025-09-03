@@ -20,14 +20,18 @@ app.use(express.urlencoded({ limit: "10mb", extended: true }));
 app.use(cookieParser());
 app.use(morgan("dev"));
 
+// ✅ CORS setup (dev + production)
 app.use(
   cors({
-    origin: "http://localhost:5173", // frontend dev server
+    origin: [
+      "http://localhost:5173",                // local frontend
+      "https://convo-chat-vert.vercel.app"      // deployed frontend (replace with your Vercel URL)
+    ],
     credentials: true,
   })
 );
 
-// Routes
+// ✅ Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/messages", messageRoutes);
 
@@ -39,10 +43,12 @@ if (process.env.NODE_ENV === "production") {
   });
 }
 
-// Pre-flight requests
+// ✅ Pre-flight requests
 app.options("*", cors());
 
+// ✅ Start server
 server.listen(PORT, () => {
-  console.log("Server is running on Port: " + PORT);
+  console.log("✅ Server is running on Port: " + PORT);
   connectDB();
 });
+
