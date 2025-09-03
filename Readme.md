@@ -39,7 +39,7 @@ Make sure you have the following installed:
 
 1. Clone the repository:
 ```
-git clone https://github.com/your-repo/chat-app.git
+git clone https://github.com/MeAkash77/Convo-Chat.git
 cd chat-app/backend
 ```
 
